@@ -8,18 +8,13 @@
   --accent: #3a5648;
   --accent-soft: rgba(58, 86, 72, 0.12);
   --danger-soft: rgba(26, 24, 20, 0.04);
-  --shadow-phone: 0 24px 80px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --radius-phone: 44px;
   --radius-sheet: 18px;
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Source Serif 4", Georgia, serif;
   --font-ui: "Sora", system-ui, sans-serif;
-  --phone-width: 390px;
-  --phone-height: 844px;
   --pad-x: 20px;
-  --status-h: 54px;
   --tab-h: 52px;
-  --home-ind: 18px;
+  --home-ind: 0px;
   --thumb-zone: 88px;
 }
 
@@ -42,7 +37,7 @@ html {
 body {
   color: var(--ink);
   font-family: var(--font-ui);
-  background: #1a1a1a;
+  background: var(--bg);
 }
 
 a {
@@ -59,32 +54,24 @@ button {
   touch-action: manipulation;
 }
 
-/* ——— Desktop: browser is a preview device ——— */
+/* ——— Full-browser application shell ——— */
 .device-stage {
+  width: 100%;
   min-height: 100dvh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-  background:
-    radial-gradient(ellipse at 50% 0%, #2a2a2a 0%, #141414 70%);
+  background: var(--bg);
 }
 
 .phone {
-  width: var(--phone-width);
-  height: min(var(--phone-height), calc(100dvh - 48px));
-  border-radius: var(--radius-phone);
-  box-shadow: var(--shadow-phone);
-  background: #0c0c0c;
-  padding: 11px;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100dvh;
+  background: transparent;
 }
 
 .phone-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: calc(var(--radius-phone) - 8px);
   overflow: hidden;
   background:
     radial-gradient(900px 420px at 20% -10%, rgba(58, 86, 72, 0.16), transparent 55%),
@@ -110,7 +97,7 @@ button {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 0 var(--pad-x);
-  padding-bottom: calc(var(--tab-h) + var(--home-ind) + 12px);
+  padding-bottom: calc(var(--tab-h) + 12px);
   scroll-behavior: smooth;
 }
 
@@ -121,39 +108,14 @@ button {
   flex-direction: column;
 }
 
-/* ——— Real phone: full bleed ——— */
+/* ——— Mobile safe areas ——— */
 @media (max-width: 430px) {
-  body {
-    background: var(--bg);
-  }
-
-  .device-stage {
-    padding: 0;
-    min-height: 100dvh;
-    background: none;
-  }
-
   .phone {
-    width: 100%;
-    height: 100dvh;
     height: 100svh;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 0;
-    background: transparent;
   }
 
   .phone-screen {
-    border-radius: 0;
     padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .status-bar {
-    display: none;
-  }
-
-  .home-indicator {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .tab-bar {

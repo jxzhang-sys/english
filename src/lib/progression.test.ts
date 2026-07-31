@@ -39,7 +39,7 @@ test("a completed mission projects a cohesive deterministic life record", () => 
   assert.equal(record.progression?.cityId, episode.mission.progression.cityId);
   assert.equal(record.journal?.body.includes("I "), true);
   assert.equal(record.personalityEvidence?.length, 3);
-  assert.equal(record.snapshot?.caption.length! > 0, true);
+  assert.equal((record.snapshot?.caption.length ?? 0) > 0, true);
   assert.deepEqual(
     writeJournal(episode, state, record.progression!.cityName, record.quote),
     record.journal,

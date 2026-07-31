@@ -1,5 +1,6 @@
 import { pickLanguage } from "@/data/language-bank";
 import {
+  citiesForLocation,
   charactersForRoles,
   eventsForLocation,
   expressionSituations,
@@ -11,6 +12,7 @@ import {
   vocabThemes,
   type MissionRecipe,
 } from "@/data/libraries";
+import { atlasNodeFor, inferLifeBranch } from "@/data/life-atlas";
 import type { MissionSpec } from "@/lib/mission";
 import type { Scene } from "@/lib/scenes";
 import type { Episode } from "@/lib/types";
@@ -27,6 +29,7 @@ function fill(template: string, vars: Record<string, string>) {
 export function composeRecipe(seed: string): MissionRecipe {
   const rng = createRng(seed);
   const location = rng.pick(locations);
+  const city = createRng(`${seed}:city`).pick(citiesForLocation(location.id));
   const locationObjectives = objectives.filter((o) =>
     o.locations.includes(location.id),
   );
@@ -72,6 +75,7 @@ export function composeRecipe(seed: string): MissionRecipe {
   return {
     seed,
     location,
+    city,
     objective,
     characters,
     events,
@@ -183,7 +187,7 @@ function buildLanguage(recipe: MissionRecipe) {
 export function assembleMission(seed: string): Episode {
   const recipe = composeRecipe(seed);
   const rng = createRng(`${seed}:scenes`);
-  const { location, objective, characters, events, mechanics } = recipe;
+  const { location, city, objective, characters, events, mechanics } = recipe;
   const primary = characters[0]!;
   const secondary = characters[1] ?? primary;
   const event = events[0]!;
@@ -478,7 +482,31 @@ export function assembleMission(seed: string): Episode {
 
   const mission: MissionSpec = {
     goal: objective.goal,
-    location: `${location.name} · ${location.setting}`,
+    location: `${city.name} · ${location.name}`,
+    progression: {
+      branch: inferLifeBranch(location.id, objective.id),
+      cityId: city.id,
+      locationId: location.id,
+      situation: objective.title,
+      difficulty:
+        objective.id === "catch-flight" ||
+        objective.id === "find-apartment" ||
+        objective.id === "prepare-presentation"
+          ? "High stakes"
+          : objective.id === "buy-something" || objective.id === "return-package"
+            ? "Everyday"
+            : "Stretch",
+      atlasNodeId: atlasNodeFor(
+        inferLifeBranch(location.id, objective.id),
+        location.id,
+        objective.id,
+      ).id,
+      visual: {
+        symbol: city.symbol,
+        accent: location.accent,
+        backdrop: city.backdrop,
+      },
+    },
     resources,
     blueprint: {
       hook: "hook",

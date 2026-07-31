@@ -26,6 +26,15 @@ const ids = [
 const mission: MissionSpec = {
   goal: "Leave the review with a clear next step",
   location: "Office · Floor 3",
+  progression: {
+    branch: "career",
+    cityId: "london",
+    locationId: "office",
+    situation: "Handle a difficult design review",
+    difficulty: "High stakes",
+    atlasNodeId: "career-speak-up",
+    visual: { symbol: "03", accent: "#b75d4c", backdrop: "studio" },
+  },
   resources: [
     { id: "time", label: "Meeting left", value: 18, unit: "min", hud: true },
     { id: "credibility", label: "Room trust", value: 70, unit: "%", hud: true },

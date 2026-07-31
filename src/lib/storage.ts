@@ -1,7 +1,7 @@
 import type { MemoryPage, StoredProgress } from "./types";
 import type { MissionState } from "./mission";
 
-const KEY = "life-in-english:progress:v3";
+const KEY = "life-in-english:progress:v4";
 
 const empty = (): StoredProgress => ({
   completedSlugs: [],
@@ -19,7 +19,10 @@ function canUseStorage() {
 export function loadProgress(): StoredProgress {
   if (!canUseStorage()) return empty();
   try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem("life-in-english:progress:v2");
+    const raw =
+      localStorage.getItem(KEY) ??
+      localStorage.getItem("life-in-english:progress:v3") ??
+      localStorage.getItem("life-in-english:progress:v2");
     if (!raw) return empty();
     const parsed = JSON.parse(raw) as Partial<StoredProgress> & {
       collectedExpressionIds?: string[];
@@ -30,7 +33,13 @@ export function loadProgress(): StoredProgress {
         parsed.collectedLanguageIds ?? parsed.collectedExpressionIds ?? [],
       resumeBeatBySlug: parsed.resumeBeatBySlug ?? {},
       firstSeenIn: parsed.firstSeenIn ?? {},
-      memories: parsed.memories ?? [],
+      memories: (parsed.memories ?? []).map((memory) => ({
+        ...memory,
+        momentTitles: memory.momentTitles ?? [],
+        languageIds: memory.languageIds ?? [],
+        flags: memory.flags ?? [],
+        checkpointIds: memory.checkpointIds ?? [],
+      })),
       lastRunBySlug: parsed.lastRunBySlug ?? {},
     };
   } catch {

@@ -27,6 +27,15 @@ const ids = [
 const mission: MissionSpec = {
   goal: "Reach Willow Court before the rain wins",
   location: "London · on the way to a viewing",
+  progression: {
+    branch: "daily-life",
+    cityId: "london",
+    locationId: "apartment",
+    situation: "Beat the weather across town",
+    difficulty: "Stretch",
+    atlasNodeId: "daily-capable",
+    visual: { symbol: "☂", accent: "#637f98", backdrop: "rain" },
+  },
   resources: [
     { id: "time", label: "Until rain", value: 12, unit: "min", hud: true },
     { id: "money", label: "Cash", value: 28, unit: "£", hud: true },

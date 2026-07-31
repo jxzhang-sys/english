@@ -8,8 +8,9 @@ import {
   resolveMoments,
   type MissionState,
 } from "@/lib/mission";
+import { normalizeLifeRecord } from "@/lib/progression";
 import { loadProgress } from "@/lib/storage";
-import type { Episode, LanguagePoint } from "@/lib/types";
+import type { Episode, LanguagePoint, MemoryPage } from "@/lib/types";
 import { LanguagePopup } from "./LanguagePopup";
 
 type Props = {
@@ -19,23 +20,31 @@ type Props = {
 export function TodaysGrowth({ episode }: Props) {
   const [active, setActive] = useState<LanguagePoint | null>(null);
   const [run, setRun] = useState<MissionState | null>(null);
+  const [memory, setMemory] = useState<MemoryPage | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const progress = loadProgress();
-    const saved = progress.lastRunBySlug[episode.slug];
-    if (saved) {
-      setRun({
-        resources: saved.resources,
-        flags: saved.flags,
-        momentsUnlocked: saved.momentsUnlocked,
-        decisions: saved.decisions,
-        endingId: saved.endingId,
-        hiddenAchieved: saved.hiddenAchieved,
-        trait: saved.trait,
-      });
-    }
-    setReady(true);
+    const frame = window.requestAnimationFrame(() => {
+      const progress = loadProgress();
+      const saved = progress.lastRunBySlug[episode.slug];
+      if (saved) {
+        setRun({
+          resources: saved.resources,
+          flags: saved.flags,
+          momentsUnlocked: saved.momentsUnlocked,
+          decisions: saved.decisions,
+          endingId: saved.endingId,
+          hiddenAchieved: saved.hiddenAchieved,
+          trait: saved.trait,
+        });
+      }
+      const latest = progress.memories.find(
+        (item) => item.episodeSlug === episode.slug,
+      );
+      if (latest) setMemory(normalizeLifeRecord(latest));
+      setReady(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [episode.slug]);
 
   const moments = useMemo(() => {
@@ -71,6 +80,32 @@ export function TodaysGrowth({ episode }: Props) {
 
       {run?.trait ? (
         <p className="growth-trait">Today you were: {run.trait}</p>
+      ) : null}
+
+      {memory?.progression ? (
+        <section className="growth-life-change">
+          <p className="growth-kicker">Your life changed</p>
+          <div className="growth-life-grid">
+            <div
+              className="growth-stamp"
+              style={{ borderColor: memory.progression.visual.accent }}
+            >
+              <strong>{memory.progression.visual.symbol}</strong>
+              <span>{memory.progression.cityName}</span>
+              <small>{memory.progression.difficulty}</small>
+            </div>
+            <div>
+              <h2>{memory.snapshot?.caption ?? memory.title}</h2>
+              {memory.journal ? <p>{memory.journal.body}</p> : null}
+              {memory.personalityEvidence?.[0] ? (
+                <small>{memory.personalityEvidence[0].reason}</small>
+              ) : null}
+            </div>
+          </div>
+          <Link href="/collection" className="growth-life-link">
+            See where this fits in your life →
+          </Link>
+        </section>
       ) : null}
 
       {hidden ? (
@@ -135,7 +170,7 @@ export function TodaysGrowth({ episode }: Props) {
           Back to today
         </Link>
         <Link href="/collection" className="btn btn-ghost">
-          Memory album
+          My life
         </Link>
       </div>
 

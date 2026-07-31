@@ -169,6 +169,7 @@ export type ExpressionSituationDef = {
 export type MissionRecipe = {
   seed: string;
   location: LocationDef;
+  city: import("./cities").CityDef;
   objective: ObjectiveDef;
   characters: { def: CharacterDef; name: string }[];
   events: UnexpectedEventDef[];

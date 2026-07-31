@@ -13,9 +13,9 @@ import {
   evaluateHidden,
   formatResource,
   pickTrait,
-  resolveMoments,
   type MissionState,
 } from "@/lib/mission";
+import { buildLifeRecord } from "@/lib/progression";
 import type { SceneAction, SceneHandlers } from "@/lib/scenes";
 import {
   collectEpisodeLanguage,
@@ -26,7 +26,7 @@ import {
   saveMissionRun,
   setResumeBeat,
 } from "@/lib/storage";
-import type { Episode, LanguagePoint, MemoryPage } from "@/lib/types";
+import type { Episode, LanguagePoint } from "@/lib/types";
 
 type Props = {
   episode: Episode;
@@ -50,45 +50,51 @@ export function Reader({ episode }: Props) {
     createMissionState(episode.mission),
   );
   const stateRef = useRef(state);
-  stateRef.current = state;
 
   useEffect(() => {
-    const progress = loadProgress();
-    const fromCheckpoint = searchParams.get("from");
-    if (
-      fromCheckpoint &&
-      episode.mission.checkpoints.includes(fromCheckpoint) &&
-      episode.scenes[fromCheckpoint]
-    ) {
-      setSceneId(fromCheckpoint);
-      setState(createMissionState(episode.mission));
-      setReady(true);
-      return;
-    }
+    stateRef.current = state;
+  }, [state]);
 
-    const resume = progress.resumeBeatBySlug[episode.slug];
-    const saved = progress.lastRunBySlug[episode.slug];
-    const resumeScene = resume ? episode.scenes[resume] : undefined;
-    if (
-      resume &&
-      resumeScene &&
-      resumeScene.ui !== "ending" &&
-      resumeScene.ui !== "reflect"
-    ) {
-      setSceneId(resume);
-      if (saved) {
-        setState({
-          resources: {
-            ...createMissionState(episode.mission).resources,
-            ...saved.resources,
-          },
-          flags: saved.flags,
-          momentsUnlocked: saved.momentsUnlocked,
-          decisions: saved.decisions,
-        });
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const progress = loadProgress();
+      const fromCheckpoint = searchParams.get("from");
+      if (
+        fromCheckpoint &&
+        episode.mission.checkpoints.includes(fromCheckpoint) &&
+        episode.scenes[fromCheckpoint]
+      ) {
+        setSceneId(fromCheckpoint);
+        setState(createMissionState(episode.mission));
+        setReady(true);
+        return;
       }
-    }
-    setReady(true);
+
+      const resume = progress.resumeBeatBySlug[episode.slug];
+      const saved = progress.lastRunBySlug[episode.slug];
+      const resumeScene = resume ? episode.scenes[resume] : undefined;
+      if (
+        resume &&
+        resumeScene &&
+        resumeScene.ui !== "ending" &&
+        resumeScene.ui !== "reflect"
+      ) {
+        setSceneId(resume);
+        if (saved) {
+          setState({
+            resources: {
+              ...createMissionState(episode.mission).resources,
+              ...saved.resources,
+            },
+            flags: saved.flags,
+            momentsUnlocked: saved.momentsUnlocked,
+            decisions: saved.decisions,
+          });
+        }
+      }
+      setReady(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [episode, searchParams]);
 
   useEffect(() => {
@@ -124,14 +130,6 @@ export function Reader({ episode }: Props) {
         const current = stateRef.current;
         const hiddenAchieved = evaluateHidden(episode.mission, current);
         const trait = pickTrait(episode.mission, current);
-        const moments = resolveMoments(episode.mission, current);
-        const endingScene = episode.scenes[sceneId];
-        const endingTitle =
-          endingScene?.ui === "reflect"
-            ? "Looking back…"
-            : endingScene?.ui === "ending"
-              ? endingScene.title
-              : episode.title;
 
         const finalState: MissionState = {
           ...current,
@@ -140,33 +138,7 @@ export function Reader({ episode }: Props) {
           trait,
         };
 
-        const languageIds = [
-          ...new Set(moments.flatMap((m) => m.languageIds)),
-        ];
-
-        const memory: MemoryPage = {
-          id: `${episode.slug}-${Date.now()}`,
-          episodeSlug: episode.slug,
-          title: episode.title,
-          location: episode.mission.location,
-          dateISO: new Date().toISOString(),
-          endingTitle,
-          quote:
-            endingScene?.ui === "reflect"
-              ? endingScene.quote
-              : endingScene?.ui === "ending"
-                ? endingScene.text
-                : episode.teaser,
-          trait,
-          momentTitles: moments.map((m) => m.title),
-          languageIds,
-          flags: finalState.flags,
-          hiddenAchieved,
-          hiddenReveal: hiddenAchieved
-            ? episode.mission.hidden.revealTitle
-            : undefined,
-          checkpointIds: episode.mission.checkpoints,
-        };
+        const memory = buildLifeRecord(episode, finalState);
 
         collectEpisodeLanguage(episodeLanguageIds(episode), episode.slug);
         saveMissionRun(episode.slug, finalState);

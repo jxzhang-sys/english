@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   livingQuips,
   seedLivingWorld,
   type LiveEventTemplate,
 } from "@/data/living-world";
 import { dailySeed } from "@/lib/mission-generator";
+import { aggregateLife } from "@/lib/progression";
+import { loadProgress } from "@/lib/storage";
 
 type Bubble = LiveEventTemplate & {
   id: string;
@@ -36,14 +38,31 @@ export function LivingWorld() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [coffeePokes, setCoffeePokes] = useState(0);
+  const [storyLine, setStoryLine] = useState("Your story is waiting.");
+  const toastId = useRef(0);
 
   const pushToast = (text: string, kind: Toast["kind"]) => {
-    const id = Date.now() + Math.random();
+    const id = ++toastId.current;
     setToasts((t) => [...t.slice(-2), { id, text, kind }]);
     window.setTimeout(() => {
       setToasts((t) => t.filter((x) => x.id !== id));
     }, 1600);
   };
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const life = aggregateLife(loadProgress().memories);
+      const personality = life.personalityProfile.find(
+        (item) => item.evidenceCount > 0,
+      );
+      if (life.memories.length) {
+        setStoryLine(
+          `${life.memories.length} ${life.memories.length === 1 ? "memory" : "memories"} across ${life.cityGroups.size} ${life.cityGroups.size === 1 ? "city" : "cities"}${personality ? ` · ${personality.definition.name}` : ""}`,
+        );
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const timers = seed.map((template) =>
@@ -125,6 +144,12 @@ export function LivingWorld() {
           {missed ? <span data-bad>{missed} passed</span> : null}
         </div>
       </header>
+
+      <Link href="/collection" className="play-story">
+        <span>My life</span>
+        {storyLine}
+        <b aria-hidden>→</b>
+      </Link>
 
       <div className="play-field" aria-label="Living moments">
         {bubbles.map((bubble) => {
@@ -298,7 +323,7 @@ export function LivingWorld() {
           <div className="play-menu-sheet">
             <p>Elsewhere</p>
             <Link href="/collection" onClick={() => setMenuOpen(false)}>
-              Collection
+              My life
             </Link>
             <Link href="/episodes" onClick={() => setMenuOpen(false)}>
               All moments

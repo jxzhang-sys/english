@@ -20,6 +20,15 @@ const ids = [
 const mission: MissionSpec = {
   goal: "Decide on Flat 4B before someone else does",
   location: "London · Saturday viewing",
+  progression: {
+    branch: "living-abroad",
+    cityId: "london",
+    locationId: "apartment",
+    situation: "Choose a place to live",
+    difficulty: "High stakes",
+    atlasNodeId: "abroad-first-key",
+    visual: { symbol: "4B", accent: "#9a6a4f", backdrop: "brick" },
+  },
   resources: [
     { id: "time", label: "Until next viewing", value: 22, unit: "min", hud: true },
     { id: "money", label: "Budget", value: 120, unit: "£", hud: true },

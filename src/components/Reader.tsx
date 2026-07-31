@@ -50,45 +50,51 @@ export function Reader({ episode }: Props) {
     createMissionState(episode.mission),
   );
   const stateRef = useRef(state);
-  stateRef.current = state;
 
   useEffect(() => {
-    const progress = loadProgress();
-    const fromCheckpoint = searchParams.get("from");
-    if (
-      fromCheckpoint &&
-      episode.mission.checkpoints.includes(fromCheckpoint) &&
-      episode.scenes[fromCheckpoint]
-    ) {
-      setSceneId(fromCheckpoint);
-      setState(createMissionState(episode.mission));
-      setReady(true);
-      return;
-    }
+    stateRef.current = state;
+  }, [state]);
 
-    const resume = progress.resumeBeatBySlug[episode.slug];
-    const saved = progress.lastRunBySlug[episode.slug];
-    const resumeScene = resume ? episode.scenes[resume] : undefined;
-    if (
-      resume &&
-      resumeScene &&
-      resumeScene.ui !== "ending" &&
-      resumeScene.ui !== "reflect"
-    ) {
-      setSceneId(resume);
-      if (saved) {
-        setState({
-          resources: {
-            ...createMissionState(episode.mission).resources,
-            ...saved.resources,
-          },
-          flags: saved.flags,
-          momentsUnlocked: saved.momentsUnlocked,
-          decisions: saved.decisions,
-        });
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const progress = loadProgress();
+      const fromCheckpoint = searchParams.get("from");
+      if (
+        fromCheckpoint &&
+        episode.mission.checkpoints.includes(fromCheckpoint) &&
+        episode.scenes[fromCheckpoint]
+      ) {
+        setSceneId(fromCheckpoint);
+        setState(createMissionState(episode.mission));
+        setReady(true);
+        return;
       }
-    }
-    setReady(true);
+
+      const resume = progress.resumeBeatBySlug[episode.slug];
+      const saved = progress.lastRunBySlug[episode.slug];
+      const resumeScene = resume ? episode.scenes[resume] : undefined;
+      if (
+        resume &&
+        resumeScene &&
+        resumeScene.ui !== "ending" &&
+        resumeScene.ui !== "reflect"
+      ) {
+        setSceneId(resume);
+        if (saved) {
+          setState({
+            resources: {
+              ...createMissionState(episode.mission).resources,
+              ...saved.resources,
+            },
+            flags: saved.flags,
+            momentsUnlocked: saved.momentsUnlocked,
+            decisions: saved.decisions,
+          });
+        }
+      }
+      setReady(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [episode, searchParams]);
 
   useEffect(() => {

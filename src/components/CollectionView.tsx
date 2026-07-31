@@ -50,8 +50,11 @@ export function CollectionView() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setMemories(loadProgress().memories);
-    setLoaded(true);
+    const frame = window.requestAnimationFrame(() => {
+      setMemories(loadProgress().memories);
+      setLoaded(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const life = useMemo(() => aggregateLife(memories), [memories]);

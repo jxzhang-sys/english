@@ -24,24 +24,27 @@ export function TodaysGrowth({ episode }: Props) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const progress = loadProgress();
-    const saved = progress.lastRunBySlug[episode.slug];
-    if (saved) {
-      setRun({
-        resources: saved.resources,
-        flags: saved.flags,
-        momentsUnlocked: saved.momentsUnlocked,
-        decisions: saved.decisions,
-        endingId: saved.endingId,
-        hiddenAchieved: saved.hiddenAchieved,
-        trait: saved.trait,
-      });
-    }
-    const latest = progress.memories.find(
-      (item) => item.episodeSlug === episode.slug,
-    );
-    if (latest) setMemory(normalizeLifeRecord(latest));
-    setReady(true);
+    const frame = window.requestAnimationFrame(() => {
+      const progress = loadProgress();
+      const saved = progress.lastRunBySlug[episode.slug];
+      if (saved) {
+        setRun({
+          resources: saved.resources,
+          flags: saved.flags,
+          momentsUnlocked: saved.momentsUnlocked,
+          decisions: saved.decisions,
+          endingId: saved.endingId,
+          hiddenAchieved: saved.hiddenAchieved,
+          trait: saved.trait,
+        });
+      }
+      const latest = progress.memories.find(
+        (item) => item.episodeSlug === episode.slug,
+      );
+      if (latest) setMemory(normalizeLifeRecord(latest));
+      setReady(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [episode.slug]);
 
   const moments = useMemo(() => {

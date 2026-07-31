@@ -82,7 +82,7 @@ export function TabBar() {
     },
     {
       href: "/collection",
-      label: "Album",
+      label: "My Life",
       active: pathname === "/collection",
       icon: IconCollection,
     },

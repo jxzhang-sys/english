@@ -34,6 +34,15 @@ const ids = [
 const mission: MissionSpec = {
   goal: "Get to Amsterdam today",
   location: "Heathrow · Terminal 5",
+  progression: {
+    branch: "travel",
+    cityId: "london",
+    locationId: "airport",
+    situation: "Catch a flight through a delay",
+    difficulty: "High stakes",
+    atlasNodeId: "travel-departure",
+    visual: { symbol: "BA147", accent: "#496b91", backdrop: "departure-board" },
+  },
   resources: [
     { id: "time", label: "Boarding", value: 28, unit: "min", hud: true },
     { id: "money", label: "Cash", value: 45, unit: "£", hud: true },

@@ -1,5 +1,6 @@
 import type { MissionBlueprint, MissionDrama } from "./lego";
 import type { SceneAction } from "./scenes";
+import type { MissionProgressionMeta } from "./types";
 
 export type MissionResource = {
   id: string;
@@ -43,6 +44,8 @@ export type MissionSpec = {
   checkpoints: string[];
   /** Personality trait labels keyed by flag */
   traits?: Record<string, string>;
+  /** Stable metadata used to turn a completion into a life experience */
+  progression: MissionProgressionMeta;
   /** LEGO assembly map */
   blueprint: MissionBlueprint;
   /** Emotion + mystery + tension */

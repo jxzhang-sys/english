@@ -22,6 +22,49 @@ export type LanguagePoint = {
 
 export type Expression = LanguagePoint;
 
+export type LifeBranch =
+  | "career"
+  | "travel"
+  | "relationships"
+  | "daily-life"
+  | "living-abroad";
+
+export type LifeDifficulty = "Everyday" | "Stretch" | "High stakes";
+
+export type PersonalityId =
+  | "curious-explorer"
+  | "thoughtful-communicator"
+  | "reliable-colleague"
+  | "calm-under-pressure"
+  | "brave-traveler";
+
+export type MissionProgressionMeta = {
+  branch: LifeBranch;
+  cityId: string;
+  locationId: string;
+  situation: string;
+  difficulty: LifeDifficulty;
+  atlasNodeId: string;
+  visual: {
+    symbol: string;
+    accent: string;
+    backdrop: string;
+  };
+};
+
+export type PersonalityEvidence = {
+  personalityId: PersonalityId;
+  flag: string;
+  reason: string;
+  decision?: string;
+};
+
+export type JournalEntry = {
+  title: string;
+  body: string;
+  closingLine: string;
+};
+
 export type EpisodeGrowth = {
   objective: string;
   vocabularyIds: [string, string, string, string, string];
@@ -60,6 +103,22 @@ export type MemoryPage = {
   hiddenAchieved?: boolean;
   hiddenReveal?: string;
   checkpointIds: string[];
+  endingId?: string;
+  progression?: MissionProgressionMeta & {
+    cityName: string;
+    country: string;
+  };
+  snapshot?: {
+    caption: string;
+    symbol: string;
+    accent: string;
+    backdrop: string;
+  };
+  expressionIds?: string[];
+  vocabularyIds?: string[];
+  emotionalTakeaway?: string;
+  journal?: JournalEntry;
+  personalityEvidence?: PersonalityEvidence[];
 };
 
 export type StoredProgress = {

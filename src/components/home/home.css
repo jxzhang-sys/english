@@ -117,10 +117,36 @@
   border-radius: 99px;
 }
 
+.play-story {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 9px;
+  align-items: center;
+  margin: 2px 0 8px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink-soft);
+  background: rgba(255, 252, 247, 0.54);
+  font-size: 0.68rem;
+}
+
+.play-story span {
+  color: var(--accent);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.play-story b {
+  color: var(--accent);
+}
+
 .play-field {
   position: relative;
   z-index: 1;
-  height: min(520px, calc(100svh - 220px));
+  height: min(520px, calc(100svh - 260px));
   min-height: 380px;
   margin: 4px -6px 8px;
   border-radius: 28px;
